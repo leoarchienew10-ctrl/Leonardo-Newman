@@ -224,7 +224,7 @@ dialog::backdrop{background:#000a}
 html{background:var(--fb,var(--bg));transition:background .6s}
 nav,footer,.vright,.scent-top,.scent-bot{--mute:color-mix(in srgb,var(--ink) 70%,transparent);--line:color-mix(in srgb,var(--ink) 22%,transparent);--bg2:color-mix(in srgb,var(--ink) 9%,transparent);--card:color-mix(in srgb,var(--ink) 7%,transparent)}
 nav{--ink:var(--ftInk);--bg:var(--ft);background:color-mix(in srgb,var(--ft) 94%,transparent);color:var(--ink);transition:background .6s,color .6s}
-footer{--ink:var(--fbInk);--bg:var(--fb);background:var(--fb);color:var(--mute);padding-bottom:112px;transition:background .6s,color .6s}
+footer{--ink:var(--fbInk);--bg:var(--fb);background:var(--fb);color:var(--mute);padding-bottom:48px;transition:background .6s,color .6s}
 .vright{--ink:var(--fbInk);--bg:var(--fb);background:var(--fb);color:var(--ink)}
 [data-opt=noir] .hero,[data-opt=atelier] .hero{--ink:var(--fbInk);--bg:var(--fb);--mute:color-mix(in srgb,var(--fbInk) 72%,transparent);background:linear-gradient(180deg,var(--ft) 0%,var(--fm) 34%,var(--fb) 62%,var(--fb) 100%);color:var(--ink);transition:background .6s}
 [data-opt=atelier] .hero{background:var(--fb)}
@@ -237,12 +237,6 @@ footer{--ink:var(--fbInk);--bg:var(--fb);background:var(--fb);color:var(--mute);
 </style>
 </head>
 <body>
-<div class="opts" role="group" aria-label="Design option">
-  <span>Design option</span>
-  <button data-o="noir">A · Noir</button>
-  <button data-o="maison">B · Maison</button>
-  <button data-o="atelier">C · Atelier</button>
-</div>
 
 <nav>
   <div class="wrap">
@@ -494,8 +488,7 @@ $('[data-add]').onclick=()=>add('Discovery Set');
 $('#news').onsubmit=e=>{e.preventDefault();toast('Thank you, you are on the list');e.target.reset()};
 $('#bag').onclick=()=>toast(bag?`${bag} item${bag>1?'s':''} in your bag`:'Your bag is empty');
 
-let saved=null;try{saved=localStorage.getItem('ln-opt')}catch(e){}
-const hh=location.hash.slice(1);setOpt(['noir','maison','atelier'].includes(hh)?hh:saved||'noir');setHero(cur);
+setOpt('noir');setHero(cur);   // the site uses the Noir design
 }
 </script>
 </body>
