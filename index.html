@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" data-opt="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" id="tc" content="#0b0a09">
+<title>Leonardo Newman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Archivo:wght@300;400;500;700&family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  hushed luxury maison, three directions of one site
+   IDEA   the boutique counter: each bottle alone and lit, to be picked up and turned in the hand
+   PICTURE a real-time glass bottle in WebGL: clear thick glass, liquid that sloshes as it turns
+   COLOUR noir = black + champagne; maison = gallery white + black; atelier = each scent's own colour field
+   TYPE   Cormorant Garamond / Archivo / Fraunces, with Inter
+   LAYOUT hero bottle, three aftershave collections, scent finder, craft, house, discovery, journal, FAQ, footer */
+:root{--bg:#0b0a09;--bg2:#15130f;--ink:#efe8dc;--mute:#a59d8f;--line:#2c2822;--acc:#c9a96a;--disp:'Cormorant Garamond',Georgia,serif;--text:'Inter',system-ui,sans-serif;--dw:500;--card:#14120f;--ls:.01em;color-scheme:dark}
+[data-opt=maison]{--bg:#fff;--bg2:#f3f3f1;--ink:#111;--mute:#666;--line:#e1e1de;--acc:#111;--disp:'Archivo',Helvetica,sans-serif;--text:'Archivo',Helvetica,sans-serif;--dw:300;--card:#f4f4f2;--ls:-.02em;color-scheme:light}
+[data-opt=atelier]{--bg:#efe9df;--bg2:#e4dccf;--ink:#1d1a16;--mute:#685f54;--line:#d3c9b9;--acc:#1d1a16;--disp:'Fraunces',Georgia,serif;--text:'Inter',system-ui,sans-serif;--dw:300;--card:#e4dccf;--ls:-.02em;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:116px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--text);overflow-x:clip;transition:background .4s,color .4s}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3{font-family:var(--disp);font-weight:var(--dw);letter-spacing:var(--ls);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,54px)}
+.mute{color:var(--mute)}
+.band{padding-block:clamp(56px,8vw,112px)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;letter-spacing:.05em;border-radius:0}
+.cta.ghost{background:none;color:var(--ink)}
+[data-opt=noir] .cta{background:var(--acc);border-color:var(--acc);color:#111}
+[data-opt=noir] .cta.ghost{background:none;color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* option switcher (review tool) */
+.opts{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:flex;gap:4px;padding:4px;background:#1b1916ee;border:1px solid #3a352e;border-radius:40px;backdrop-filter:blur(8px);font:500 13px/1 'Inter',sans-serif;color:#eee;max-width:calc(100vw - 24px)}
+.opts span{padding:0 10px 0 12px;align-self:center;color:#aaa;white-space:nowrap}
+.opts button{border:0;background:none;border-radius:30px;padding:0 14px;min-height:40px;white-space:nowrap}
+.opts button[aria-pressed=true]{background:#efe8dc;color:#111}
+@media(max-width:480px){.opts span{display:none}}
+/* nav */
+nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:66px;gap:12px}
+.links{display:flex;gap:20px;font-size:14px;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--mute);white-space:nowrap}.links a:hover{color:var(--ink)}
+.logo{font-family:var(--disp);font-size:21px;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;white-space:nowrap;font-weight:500}
+[data-opt=maison] .logo{letter-spacing:.01em;text-transform:none;font-size:20px}
+[data-opt=atelier] .logo{letter-spacing:0;text-transform:none;font-style:italic;font-size:24px}
+.right{justify-self:end;display:flex;gap:16px;align-items:center;font-size:14px}
+.bag{background:none;border:1px solid var(--line);border-radius:30px;min-height:40px;padding:0 16px;font-size:14px}
+nav .sub{border-top:1px solid var(--line)}
+nav .sub .wrap{display:flex;gap:6px;overflow-x:auto;min-height:46px;align-items:center}
+.sub a{flex:none;text-decoration:none;font-size:14px;padding:6px 12px;color:var(--mute);border-radius:20px}
+.sub a:hover{color:var(--ink);background:var(--bg2)}
+@media(max-width:860px){nav .wrap{grid-template-columns:auto 1fr}.links,.right .lk{display:none}.logo{font-size:17px}}
+/* stage */
+.stage{position:relative;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.grab{cursor:grabbing}
+.stage canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.stage .fb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
+.stage.ready .fb{opacity:0;pointer-events:none}
+.acts{position:absolute;top:12px;left:12px;z-index:3;display:flex;gap:6px;flex-wrap:wrap}
+.acts button{min-height:40px;padding:0 14px;border-radius:30px;border:1px solid #ffffff55;background:#00000066;color:#fff;font-size:13px;backdrop-filter:blur(6px)}
+.acts button:disabled{opacity:.4;cursor:default}
+.stage:not(.ready) .acts{display:none}
+.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--mute);pointer-events:none}
+/* hero */
+.hero{position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:32px;min-height:min(84svh,800px);padding-block:32px}
+.hero h1{font-size:clamp(44px,7vw,96px)}
+.hero p{color:var(--mute);max-width:34em;font-size:17px}
+.hero .stage{height:min(70svh,640px);min-height:380px}
+.hcol{font-size:14px;color:var(--mute);margin-bottom:10px}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.hpick{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.hpick button{width:32px;height:32px;border-radius:50%;border:2px solid transparent;padding:0;background:var(--c)}
+.hpick button[aria-pressed=true]{border-color:var(--ink);outline:2px solid var(--bg);outline-offset:-5px}
+[data-opt=noir] .hero{background:radial-gradient(60% 70% at 50% 40%,#3a2a12 0%,#0b0a09 70%)}
+[data-opt=noir] .hero .wrap{grid-template-columns:1fr;text-align:center;justify-items:center;gap:0;padding-top:16px}
+[data-opt=noir] .hero .stage{width:100%;order:-1;height:min(58svh,560px)}
+[data-opt=noir] .hero h1{font-size:clamp(40px,6vw,76px);font-style:italic}
+[data-opt=noir] .hpick,[data-opt=noir] .hbtn{justify-content:center}
+[data-opt=maison] .hero .wrap{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+[data-opt=maison] .hero h1{font-weight:300;font-size:clamp(48px,8vw,116px)}
+[data-opt=maison] .hero .stage{background:#f2f2f0}
+[data-opt=atelier] .hero{background:var(--hbg,#1f361b);color:#f3eee4;transition:background .6s}
+[data-opt=atelier] .hero p,[data-opt=atelier] .hero .hcol,[data-opt=atelier] .hero .hint{color:#e6dece}
+[data-opt=atelier] .hero .cta{background:#f3eee4;color:#1d1a16;border-color:#f3eee4}
+[data-opt=atelier] .hero .cta.ghost{background:none;color:#f3eee4}
+[data-opt=atelier] .hero .stage{order:-1}
+[data-opt=atelier] .hpick button[aria-pressed=true]{border-color:#f3eee4;outline-color:var(--hbg)}
+@media(max-width:760px){.hero .wrap,[data-opt=maison] .hero .wrap{grid-template-columns:1fr;min-height:0}.hero .stage{order:-1;height:54svh;min-height:340px}}
+/* collection index */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ctile{position:relative;display:block;text-decoration:none;background:var(--c);color:#f6f1e7;overflow:hidden;min-height:340px}
+.ctile img{position:absolute;right:-12%;bottom:-6%;width:68%;transition:transform .6s}
+.ctile:hover img{transform:translateY(-8px)}
+.ctile div{position:relative;padding:24px}
+.ctile h3{font-size:clamp(28px,3vw,38px)}
+.ctile p{margin:6px 0 0;font-size:14px;max-width:15em;color:#eae3d5}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.ctile{min-height:240px}.ctile img{width:44%}}
+[data-opt=maison] .ctile{background:#f3f3f1;color:#111}[data-opt=maison] .ctile p{color:#555}
+/* collection sections */
+.coll{border-top:1px solid var(--line)}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:36px}
+.chead p{margin:0;color:var(--mute);max-width:34em}
+.chead .n{font-size:14px;color:var(--mute);margin-bottom:10px}
+@media(max-width:760px){.chead{grid-template-columns:1fr}}
+[data-opt=atelier] .coll{background:var(--c);color:#f6f1e7;border:0}
+[data-opt=atelier] .coll .chead p,[data-opt=atelier] .coll .n{color:#e9e1d2}
+[data-opt=noir] .coll{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#0b0a09),#0b0a09 70%)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--card);border:0;padding:0;text-align:left;display:flex;flex-direction:column;overflow:hidden}
+.card .ph{aspect-ratio:4/5;overflow:hidden;background:var(--c2)}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.card:hover img{transform:scale(1.05)}
+.card .meta{padding:16px 18px 20px;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.card h3{font-size:26px}
+.card .fam{color:var(--mute);font-size:14px}
+.card .pr{grid-row:1;grid-column:2;white-space:nowrap;font-size:15px}
+.card .nt{grid-column:1/-1;font-size:14px;margin:10px 0 0;color:var(--mute)}
+.card .v{grid-column:1/-1;font-size:13px;margin-top:10px;text-decoration:underline;text-underline-offset:3px}
+[data-opt=maison] .card{outline:1px solid var(--line)}
+[data-opt=maison] .card{background:#fff}[data-opt=maison] .card .ph{background:#f4f4f2}
+[data-opt=maison] .card h3{font-size:21px;font-weight:400}
+[data-opt=atelier] .card{background:color-mix(in srgb,var(--c2) 70%,#000);color:#f6f1e7}
+[data-opt=atelier] .card .fam,[data-opt=atelier] .card .nt{color:#e3dacb}
+/* finder */
+.finder{background:var(--bg2)}
+.fwrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.q{border:0;margin:0 0 22px;padding:0}
+.q legend{font-weight:500;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0}
+.chips span{display:inline-flex;min-height:44px;align-items:center;padding:0 16px;border:1px solid var(--line);font-size:15px;cursor:pointer}
+.chips input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chips input:focus-visible+span{outline:2px solid var(--acc)}
+.res{display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:center;background:var(--bg);padding:16px;border:1px solid var(--line);margin-top:20px}
+.res img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.res h3{font-size:30px}
+.res p{margin:6px 0 12px;color:var(--mute);font-size:15px}
+@media(max-width:760px){.fwrap{grid-template-columns:1fr}.res{grid-template-columns:96px 1fr}}
+/* craft, house, discovery, journal, faq */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.steps div{border-top:1px solid var(--ink);padding-top:16px}
+.steps b{display:block;font-family:var(--disp);font-size:26px;font-weight:var(--dw);margin-bottom:6px}
+.steps p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+.house{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
+.house img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.house p{color:var(--mute);max-width:34em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.facts b{display:block;font-family:var(--disp);font-size:30px;font-weight:var(--dw);white-space:nowrap}
+.facts span{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.house{grid-template-columns:1fr}}
+.disc{background:var(--bg2)}
+.disc .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:center}
+.vials{display:flex;gap:clamp(6px,1.5vw,16px);align-items:end;justify-content:center;height:230px}
+.vials i{width:clamp(22px,4vw,40px);height:var(--h);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000),var(--c) 45%,color-mix(in srgb,var(--c) 55%,#fff) 55%,color-mix(in srgb,var(--c) 80%,#000));border-radius:4px 4px 6px 6px;position:relative}
+.vials i::before{content:'';position:absolute;left:15%;right:15%;top:-26px;height:26px;background:#111;border-radius:3px}
+.gifts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.gifts div{border:1px solid var(--line);padding:16px}
+.gifts b{display:block}.gifts span{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.disc .wrap{grid-template-columns:1fr}}
+.journal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.journal article{display:grid;gap:10px;align-content:start}
+.journal .jp{aspect-ratio:3/2;background-size:200%;background-position:50% 55%;background-color:var(--bg2)}
+.journal h3{font-size:24px}
+.journal p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:760px){.journal{grid-template-columns:1fr}}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font-size:17px;list-style:none;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-size:22px;color:var(--mute)}
+.faq details[open] summary::after{content:'–'}
+.faq p{margin:0 0 18px;color:var(--mute);max-width:46em}
+.news{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.news input{flex:1 1 200px;min-height:48px;padding:0 16px;font:16px var(--text);background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:0}
+footer{border-top:1px solid var(--line);padding:48px 0 40px;font-size:14px;color:var(--mute)}
+footer .cols4{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:24px}
+footer h4{color:var(--ink);font-weight:500;margin:0 0 10px;font-size:14px}
+footer ul{list-style:none;margin:0;padding:0;line-height:2.2}
+footer a{text-decoration:none}
+@media(max-width:700px){footer .cols4{grid-template-columns:1fr 1fr}footer .cols4>div:first-child{grid-column:1/-1}}
+/* viewer */
+dialog{border:0;padding:0;margin:0;width:100%;max-width:100%;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.vw{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);height:100%}
+.vleft{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--vb,#111);min-height:0;color:#eee}
+.vleft .stage{min-height:0}
+.vleft .hint{color:#ddd}
+.photo{position:absolute;inset:0;background-color:#000;background-repeat:no-repeat;z-index:2}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px;background:#0007}
+.strip button{flex:none;scroll-snap-align:start;width:84px;border:1px solid #ffffff22;background:#ffffff0d;padding:0;color:#eee;font-size:12px}
+.strip button[aria-pressed=true]{border-color:#fff;background:#ffffff1f}
+.strip .tb{height:96px;display:block;background-size:contain;background-repeat:no-repeat;background-position:center}
+.strip small{display:block;padding:5px 0 6px;font-size:12px}
+.vright{overflow-y:auto;padding:clamp(24px,4vw,56px);position:relative}
+.vx{position:absolute;right:16px;top:16px;width:44px;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:50%;font-size:20px;z-index:4}
+.vleft .vx{display:none}
+.vright h2{font-size:clamp(36px,4vw,56px);margin:8px 0 6px}
+.lead{margin:20px 0}
+.pyr{border-top:1px solid var(--line);margin:24px 0}
+.pyr div{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pyr dt{color:var(--mute);font-size:14px}.pyr dd{margin:0}
+.sizes{display:flex;gap:8px;margin:8px 0 16px;flex-wrap:wrap}
+.sizes button{min-height:44px;padding:0 18px;border:1px solid var(--line);background:none;white-space:nowrap}
+.sizes button[aria-pressed=true]{border-color:var(--ink)}
+.add{width:100%}
+.also{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.also button{border:1px solid var(--line);background:none;padding:0;text-align:left;font-size:14px}
+.also img{aspect-ratio:1;object-fit:cover;width:100%}
+.also span{display:block;padding:6px 8px}
+.small{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:860px){.vw{grid-template-columns:1fr;height:auto;min-height:100%}dialog{overflow-y:auto}.vleft{grid-template-rows:60svh auto}.vleft .vx{display:block}.vright .vx{display:none}.vright{overflow:visible}}
+.toast{position:fixed;top:80px;left:50%;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;font-size:14px;transition:.3s;z-index:100;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- fragrance colours: top of the page, hero, footer and viewer follow the selected aftershave's backdrop */
+html{background:var(--fb,var(--bg));transition:background .6s}
+nav,footer,.vright,.scent-top,.scent-bot{--mute:color-mix(in srgb,var(--ink) 70%,transparent);--line:color-mix(in srgb,var(--ink) 22%,transparent);--bg2:color-mix(in srgb,var(--ink) 9%,transparent);--card:color-mix(in srgb,var(--ink) 7%,transparent)}
+nav{--ink:var(--ftInk);--bg:var(--ft);background:color-mix(in srgb,var(--ft) 94%,transparent);color:var(--ink);transition:background .6s,color .6s}
+footer{--ink:var(--fbInk);--bg:var(--fb);background:var(--fb);color:var(--mute);padding-bottom:112px;transition:background .6s,color .6s}
+.vright{--ink:var(--fbInk);--bg:var(--fb);background:var(--fb);color:var(--ink)}
+[data-opt=noir] .hero,[data-opt=atelier] .hero{--ink:var(--fbInk);--bg:var(--fb);--mute:color-mix(in srgb,var(--fbInk) 72%,transparent);background:linear-gradient(180deg,var(--ft) 0%,var(--fm) 34%,var(--fb) 62%,var(--fb) 100%);color:var(--ink);transition:background .6s}
+[data-opt=atelier] .hero{background:var(--fb)}
+[data-opt=atelier] .hero p,[data-opt=atelier] .hero .hcol,[data-opt=atelier] .hero .hint{color:var(--mute)}
+[data-opt=atelier] .hero .cta{background:var(--ink);color:var(--fb);border-color:var(--ink)}
+[data-opt=atelier] .hero .cta.ghost{background:none;color:var(--ink)}
+[data-opt=atelier] .hpick button[aria-pressed=true]{border-color:var(--ink);outline-color:var(--fb)}
+[data-opt=maison] .hero .stage,[data-opt=atelier] .hero .stage{background:linear-gradient(180deg,var(--ft) 0%,var(--fm) 55%,var(--fb) 100%)}
+[data-opt=maison] .hero .hint,[data-opt=atelier] .hero .hint{color:color-mix(in srgb,var(--fbInk) 75%,transparent)}
+</style>
+</head>
+<body>
+<div class="opts" role="group" aria-label="Design option">
+  <span>Design option</span>
+  <button data-o="noir">A · Noir</button>
+  <button data-o="maison">B · Maison</button>
+  <button data-o="atelier">C · Atelier</button>
+</div>
+
+<nav>
+  <div class="wrap">
+    <div class="links"><a href="#aftershaves">Aftershaves</a><a href="#finder">Find your scent</a><a href="#house">The House</a></div>
+    <a class="logo" href="#top">Leonardo Newman</a>
+    <div class="right"><a class="lk" href="#discovery" style="text-decoration:none;color:var(--mute)">Gifts</a><button class="bag" id="bag" aria-live="polite">Bag (0)</button></div>
+  </div>
+  <div class="sub"><div class="wrap" id="subnav"></div></div>
+</nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <div class="hcol" id="hC"></div>
+    <h1 id="hT">Leonardo Newman</h1>
+    <p id="hP">Seven aftershaves in one sculpted glass flacon.</p>
+    <div class="hpick" id="hpick" role="group" aria-label="Choose a fragrance"></div>
+    <div class="hbtn"><a class="cta" href="#aftershaves">Shop the aftershaves</a><button class="cta ghost" id="hOpen">View every angle</button></div>
+  </div>
+  <div class="stage" id="hstage"><img class="fb" id="hfb" alt=""><div class="hint">Drag to turn · double-tap the cap to open</div><div class="acts"><button class="capb" type="button">Remove cap</button><button class="sprb" type="button" disabled>Spray</button></div></div>
+</div></header>
+
+<section class="band" id="aftershaves"><div class="wrap">
+  <div class="chead"><div><h2>The Aftershaves</h2></div><p>Seven eaux de parfum in three collections, from bright morning citrus to rose and oud for after dark. Pick a collection, or let the scent finder choose for you.</p></div>
+  <div class="cols" id="cols"></div>
+</div></section>
+
+<div id="colls"></div>
+
+<section class="band finder" id="finder"><div class="wrap fwrap">
+  <div>
+    <h2>Find your scent</h2>
+    <p class="mute" style="max-width:28em">Three quick questions. We'll match you to the aftershave that fits how and where you wear it.</p>
+    <div id="result" aria-live="polite"></div>
+  </div>
+  <form id="quiz"></form>
+</div></section>
+
+<section class="band" id="craft"><div class="wrap">
+  <div class="chead"><h2>How each bottle is made</h2><p>Small batches, long rests and hands on every flacon. The slow way is the reason it lasts on skin.</p></div>
+  <div class="steps">
+    <div><b>Sourcing</b><p>Bergamot from Calabria, vetiver from Haiti, Atlas cedar and Bulgarian rose, bought from growers we visit.</p></div>
+    <div><b>Composing</b><p>Each scent goes through dozens of trials until it holds its shape from first spray to the last hour.</p></div>
+    <div><b>Resting</b><p>Every batch macerates for six weeks, then is chilled and filtered so it pours crystal clear.</p></div>
+    <div><b>Filling</b><p>Poured into heavy glass, capped with the faceted black stopper and labelled by hand.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="house" style="border-top:1px solid var(--line)"><div class="wrap house">
+  <img src="img/smoked-bergamot.jpg" alt="Smoked Bergamot bottle">
+  <div>
+    <h2 style="margin-bottom:20px">The House</h2>
+    <p>Leonardo Newman makes aftershave the slow way: high concentrations, natural materials where they sing, and a single flacon of heavy glass crowned with a faceted black cap. Each scent is a place or an hour, from fog in the alpine pines to the last light of a summer evening.</p>
+    <p>Every bottle is filled, capped and labelled by hand.</p>
+    <div class="facts"><div><b>7</b><span>Aftershaves</span></div><div><b>20%</b><span>Concentration</span></div><div><b>50 · 100</b><span>Millilitres</span></div></div>
+  </div>
+</div></section>
+
+<section class="band disc" id="discovery"><div class="wrap">
+  <div class="vials" id="vials" aria-hidden="true"></div>
+  <div>
+    <h2>The Discovery Set</h2>
+    <p class="mute" style="max-width:32em">All seven aftershaves in 2 ml vials, with a £45 credit toward your first full bottle. The easiest way to find your signature, and the gift that always lands.</p>
+    <div class="hbtn"><button class="cta" data-add="Discovery Set">Add to bag · £45</button></div>
+    <div class="gifts"><div><b>Gift wrapping</b><span>Black box, ribbon and a handwritten card, free on every order.</span></div><div><b>Engraving</b><span>Initials on the cap of any 100 ml bottle, £15.</span></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="journal"><div class="wrap">
+  <div class="chead"><h2>Journal</h2><p>Notes on materials, places and how to wear fragrance well.</p></div>
+  <div class="journal" id="jr"></div>
+</div></section>
+
+<section class="band faq" id="faq" style="border-top:1px solid var(--line)"><div class="wrap fwrap">
+  <div><h2>Questions</h2><p class="mute">Anything else, write to care@leonardonewman.com</p></div>
+  <div>
+    <details><summary>How long does it last?</summary><p>Our aftershaves are eaux de parfum at around 20% concentration. Expect 6 to 12 hours on skin and longer on clothing, depending on the scent. The Woods & Smoke and Evening collections last longest.</p></details>
+    <details><summary>Where should I spray it?</summary><p>Two or three sprays on the neck and chest, from about 15 cm away. Don't rub it in: let it dry on its own so the top notes open properly.</p></details>
+    <details><summary>Is it an aftershave or a perfume?</summary><p>Both. Every Leonardo Newman scent is an eau de parfum, so it is stronger and longer-lasting than a traditional aftershave splash, and gentle enough to wear after shaving.</p></details>
+    <details><summary>Shipping and returns</summary><p>Free shipping on orders over £100. Unopened bottles can be returned within 30 days. Try the Discovery Set first if you're unsure.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cols4">
+    <div><div class="logo" style="font-size:18px">Leonardo Newman</div><p>Aftershaves made in small batches.</p><form class="news" id="news"><label for="em" style="position:absolute;left:-9999px">Email</label><input id="em" type="email" placeholder="Email for launch news" required><button class="cta">Join</button></form></div>
+    <div><h4>Aftershaves</h4><ul id="fcols"></ul></div>
+    <div><h4>House</h4><ul><li><a href="#house">Our story</a></li><li><a href="#craft">How it's made</a></li><li><a href="#journal">Journal</a></li></ul></div>
+    <div><h4>Care</h4><ul><li><a href="#faq">Shipping</a></li><li><a href="#faq">Returns</a></li><li><a href="#faq">Contact</a></li></ul></div>
+  </div>
+  <p style="margin-top:28px">© 2026 Leonardo Newman. Notes, prices, journal and contact details shown are sample copy.</p>
+</div></footer>
+
+<dialog id="dlg" aria-label="Fragrance detail">
+  <div class="vw">
+    <div class="vleft" id="vleft">
+      <div class="stage" id="vstage"><button class="vx" data-close aria-label="Close">×</button><img class="fb" id="vfb" alt=""><div class="photo" id="photo" role="img" hidden></div><div class="hint" id="vhint">Drag to turn · double-tap the cap to take it off · tap the nozzle to spray</div><div class="acts"><button class="capb" type="button">Remove cap</button><button class="sprb" type="button" disabled>Spray</button></div></div>
+      <div class="strip" id="strip" role="group" aria-label="Angles"></div>
+    </div>
+    <div class="vright">
+      <button class="vx" data-close aria-label="Close">×</button>
+      <div class="mute" id="dCode"></div>
+      <h2 id="dName"></h2>
+      <div class="mute" id="dFam"></div>
+      <p class="lead" id="dDesc"></p>
+      <dl class="pyr" id="dPyr"></dl>
+      <div class="sizes" id="dSizes"></div>
+      <button class="cta add" id="dAdd">Add to bag</button>
+      <p class="small">Notes, descriptions and prices are sample copy, ready to be replaced with yours.</p>
+      <h3 style="font-size:22px;margin-top:28px">More from this collection</h3>
+      <div class="also" id="also"></div>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const C={
+ fresh:{n:'Fresh',t:'The Fresh Collection',c:'#2f5a6e',d:'Bright, clean and easy to wear from first light. Citrus, salt air and green leaves for warm days, the office and everything in between.'},
+ woods:{n:'Woods & Smoke',t:'Woods & Smoke',c:'#3b2a1a',d:'Pine, smoked tea, birch and leather. Warm, grounded aftershaves with real depth, for cool evenings and every day of autumn.'},
+ evening:{n:'Evening',t:'The Evening Collection',c:'#3a1530',d:'Rich, magnetic and made to be noticed. Rose, oud, honey and amber for dinners, dates and late nights.'}};
+const P=[
+ {k:'citrus-grove',lightLabel:1,match:{a:0.8,k:1.6,g:0.42,edge:'#b6bc65',hi:'#e1e3c0'},pb:['#b9ba82','#6f7840'],gl:'#a9b04a',lq:'#6e7330',wl:'#494d1f',col:'fresh',n:'Citrus Grove',fam:'Fresh citrus',p:[35,90],liq:'#8a9a2c',bg:'#737c43',lo:'6–8 hours',si:'Soft',wear:'Daytime, spring and summer',
+  d:'Sun through the leaves of a lime orchard. Zest, green fig and neroli, light on the skin and impossible to tire of.',t:'Lime, mandarin, petitgrain',h:'Neroli, basil, fig leaf',b:'White musk, cedar'},
+ {k:'coastal-blue',lightLabel:1,match:{a:0.8,k:1.6,g:0.42,edge:'#528fae',hi:'#b8d1de'},pb:['#9ab5c6','#31596d'],gl:'#347ba0',lq:'#225068',wl:'#153648',col:'fresh',n:'Coastal Blue',fam:'Aquatic aromatic',p:[35,90],liq:'#1f6a8c',bg:'#31596d',lo:'7–9 hours',si:'Moderate',wear:'Daytime, all year',
+  d:'Salt on the skin after a long swim. Grapefruit and sea air over sun-dried driftwood.',t:'Sea salt, grapefruit, bergamot',h:'Marine accord, sage, rosemary',b:'Driftwood, ambergris, musk'},
+ {k:'alpine-woods',pb:['#8a9a9b','#2b3d2f'],match:{a:0.8,k:1.6,g:0.42,edge:'#5c9c4c',hi:'#b9e8a6'},gl:'#31552a',lq:'#20371b',wl:'#152512',glass:'Deep British Racing Green glass',col:'woods',n:'Alpine Woods',fam:'Woody aromatic',p:[35,90],liq:'#0b5a37',bg:'#26372a',lo:'8–10 hours',si:'Moderate',wear:'Day to evening, autumn and winter',
+  d:'Morning fog moving through high pine forest. Crushed needles and cold air settle into cedar and soft moss.',t:'Pine needle, juniper berry, cardamom',h:'Fir balsam, clary sage, vetiver',b:'Cedarwood, oakmoss, white musk'},
+ {k:'smoked-bergamot',match:{a:0.8,k:1.6,g:0.42,edge:'#a76c3f',hi:'#dbc2b0'},pb:['#3d2818','#1b110c'],gl:'#98521d',lq:'#633513',wl:'#45220c',col:'woods',n:'Smoked Bergamot',fam:'Citrus woody',p:[35,90],liq:'#8c4a14',bg:'#251810',lo:'8–10 hours',si:'Moderate',wear:'Every day, all year',
+  d:'Bright bergamot over a cup of smoked tea. Fresh at first, then a quiet, smoky warmth that lasts all day.',t:'Bergamot, lemon zest',h:'Lapsang souchong, lavender',b:'Vetiver, tonka bean, smoked woods'},
+ {k:'smoked-ember',match:{a:0.8,k:1.6,g:0.42,edge:'#8f4735',hi:'#d1b3ac'},pb:['#2a120a','#4a1d0c'],gl:'#7b2711',lq:'#51190b',wl:'#391008',col:'woods',n:'Smoked Ember',fam:'Leather amber',p:[35,90],liq:'#7a220c',bg:'#2a0f07',lo:'10–12 hours',si:'Strong',wear:'Evening, autumn and winter',
+  d:'Embers glowing in a stone hearth. Saffron and black pepper drift over birch smoke and warm leather.',t:'Saffron, black pepper',h:'Birch tar, leather, cinnamon bark',b:'Guaiac wood, amber, labdanum'},
+ {k:'velvet-noir',match:{a:0.8,k:1.6,g:0.42,edge:'#62374e',hi:'#beadb6'},pb:['#3a1a3e','#120714'],gl:'#46142f',lq:'#2e0d1e',wl:'#200815',col:'evening',n:'Velvet Noir',fam:'Floral oriental',p:[35,90],liq:'#5a1438',bg:'#1d0d20',lo:'10–12 hours',si:'Strong',wear:'Evening, all year',
+  d:'A dark rose worn after midnight. Blackcurrant and pink pepper open onto violet, iris and a deep resinous trail.',t:'Blackcurrant, pink pepper',h:'Damask rose, violet, iris',b:'Oud accord, patchouli, vanilla'},
+ {k:'golden-hour',match:{a:0.8,k:1.6,g:0.42,edge:'#c69444',hi:'#e8d3b2'},pb:['#c79566','#7e4a30'],gl:'#bc8123',lq:'#7a5417',wl:'#54370f',col:'evening',n:'Blanc d’Été',fam:'Citrus white floral',p:[35,90],liq:'#a8741a',bg:'#7e4a30',lo:'8–10 hours',si:'Moderate',wear:'Summer days into evening',
+  d:'The white heat of a summer day. Bright citrus with a touch of sweetness opens onto orange blossom and neroli, then settles into smooth white musk and sandalwood.',t:'Bright citrus, a touch of sweetness',h:'Orange blossom, neroli',b:'White musk, sandalwood',dev:[['First spray','Bright, fresh citrus with a slight sweetness'],['After 15–30 minutes','Orange blossom and neroli become more noticeable'],['After a few hours','Smooth white musk and sandalwood leave a clean, subtle warmth']]}];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const idx=k=>P.findIndex(p=>p.k==k),code=i=>'LN '+String(i+1).padStart(2,'0');
+
+/* ---- static content ---- */
+const card=p=>`<button class="card" data-k="${p.k}" style="--c2:${p.bg}">
+  <div class="ph"><img src="img/${p.k}.jpg" alt="${p.n} bottle" loading="lazy"></div>
+  <div class="meta"><h3>${p.n}</h3><span class="pr">from £${p.p[0]}</span><span class="fam">${p.fam} · ${code(idx(p.k))}</span>
+  <p class="nt">${p.t.split(', ')[0]}, ${p.h.split(', ')[0].toLowerCase()}, ${p.b.split(', ')[0].toLowerCase()}</p><span class="v">View every angle in 3D</span></div></button>`;
+$('#colls').innerHTML=Object.entries(C).map(([k,c])=>{const items=P.filter(p=>p.col==k);
+  return`<section class="band coll" id="${k}" style="--c:${c.c}"><div class="wrap">
+  <div class="chead"><div><div class="n">${items.length} aftershaves</div><h2>${c.t}</h2></div><p>${c.d}</p></div>
+  <div class="grid">${items.map(card).join('')}</div></div></section>`}).join('');
+$('#cols').innerHTML=Object.entries(C).map(([k,c])=>{const items=P.filter(p=>p.col==k);
+  return`<a class="ctile" href="#${k}" style="--c:${c.c}"><img src="img/${items[0].k}.jpg" alt=""><div><h3>${c.n}</h3><p>${items.map(p=>p.n).join(', ')}</p></div></a>`}).join('');
+$('#subnav').innerHTML=Object.entries(C).map(([k,c])=>`<a href="#${k}">${c.n}</a>`).join('')+'<a href="#finder">Find your scent</a><a href="#discovery">Discovery Set</a><a href="#journal">Journal</a>';
+$('#fcols').innerHTML=Object.entries(C).map(([k,c])=>`<li><a href="#${k}">${c.n}</a></li>`).join('')+'<li><a href="#discovery">Discovery Set</a></li>';
+$('#hpick').innerHTML=P.map((p,i)=>`<button style="--c:${p.liq}" aria-label="${p.n}" data-h="${i}"></button>`).join('');
+$('#vials').innerHTML=P.map((p,i)=>`<i style="--c:${p.liq};--h:${120+(i%3)*28}px"></i>`).join('');
+$('#jr').innerHTML=[['coastal-blue','A morning on the coast','How salt air, grapefruit and driftwood became Coastal Blue.'],
+ ['smoked-ember','The smoke notes, explained','Birch tar, guaiac and lapsang: where smoky materials come from and how to wear them.'],
+ ['golden-hour','Layering for the evening','Pairing Blanc d’Été and Velvet Noir, and when one spray is enough.']]
+ .map(([k,t,d])=>`<article><div class="jp" role="img" aria-label="${t}" style="background-image:url(img/${k}.jpg)"></div><h3>${t}</h3><p>${d}</p></article>`).join('');
+
+/* ---- scent finder ---- */
+const Q=[
+ {q:'When do you wear fragrance most?',o:[['Daytime and work',{'citrus-grove':2,'coastal-blue':2,'smoked-bergamot':1}],['Evenings out',{'velvet-noir':2,'golden-hour':2,'smoked-ember':1}],['Every day, all day',{'smoked-bergamot':2,'alpine-woods':2}]]},
+ {q:'Pick a place',o:[['A coastline',{'coastal-blue':3}],['A pine forest',{'alpine-woods':3}],['A lime orchard',{'citrus-grove':3}],['A fireside',{'smoked-ember':2,'smoked-bergamot':1}],['A candlelit bar',{'velvet-noir':3}],['A terrace at sunset',{'golden-hour':3}]]},
+ {q:'How should it feel?',o:[['Fresh and clean',{'citrus-grove':2,'coastal-blue':2}],['Warm and smoky',{'smoked-bergamot':2,'smoked-ember':2}],['Dark and magnetic',{'velvet-noir':2,'smoked-ember':1}],['Golden and soft',{'golden-hour':2,'alpine-woods':1}]]}];
+$('#quiz').innerHTML=Q.map((q,i)=>`<fieldset class="q"><legend>${q.q}</legend><div class="chips">${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"><span>${o[0]}</span></label>`).join('')}</div></fieldset>`).join('');
+function score(){const s={};let n=0;Q.forEach((q,i)=>{const v=$(`#quiz input[name=q${i}]:checked`);if(v){n++;for(const[k,w]of Object.entries(q.o[+v.value][1]))s[k]=(s[k]||0)+w}});
+  if(!n){$('#result').innerHTML='';return}
+  const k=Object.keys(s).sort((a,b)=>s[b]-s[a])[0],p=P[idx(k)];
+  $('#result').innerHTML=`<div class="res"><img src="img/${p.k}.jpg" alt=""><div><div class="mute" style="font-size:14px">Your match${n<3?' so far':''} · ${C[p.col].n}</div><h3>${p.n}</h3><p>${p.d}</p><button class="cta" data-open="${p.k}">View in 3D</button></div></div>`}
+$('#quiz').onchange=score;
+$$('#quiz input[name=q0]')[2].checked=true;$$('#quiz input[name=q1]')[1].checked=true;score();
+
+/* ---- 3D ---- */
+let B=null,cur=2,where='hero';
+const hero=$('#hstage'),vst=$('#vstage');
+function setFallback(p){$('#hfb').src=`img/${p.k}.jpg`;$('#vfb').src=`img/${p.k}.jpg`}
+import('./lib/bottle.js').then(m=>{B=m.createBottleView();
+  B.onChange=off=>{$$('.capb').forEach(b=>b.textContent=off?'Put cap back':'Remove cap');$$('.sprb').forEach(b=>b.disabled=!off)};B.attach(hero,{touch:'pan-y'});return B.setProduct(P[cur])})
+ .then(()=>hero.classList.add('ready')).catch(e=>{console.warn('3D unavailable',e);B=null});
+
+/* ---- fragrance colours for the whole page */
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const inkOn=h=>{const L=lum(h);return (L+.05)/.0565>(.86+.05)/(L+.05)?'#141210':'#f3eee4'};
+function applyScent(p){const[t,b]=p.pb,m=mix(t,b,.5),st=root.style,set=(k,v)=>st.setProperty(k,v);
+  set('--ft',t);set('--fb',b);set('--fm',m);set('--ftInk',inkOn(t));set('--fbInk',inkOn(b));
+  if(root.dataset.opt=='noir'){set('--bg',mix(b,'#000000',.62));set('--bg2',mix(b,'#000000',.42));set('--card',mix(b,'#000000',.5));set('--line',mix(b,'#000000',.15))}
+  else{set('--bg',mix(t,'#ffffff',.86));set('--bg2',mix(t,'#ffffff',.74));set('--card',mix(t,'#ffffff',.74));set('--line',mix(t,'#ffffff',.55))}
+  $('#tc').setAttribute('content',t)}
+function setHero(i){cur=i;const p=P[i];setFallback(p);if(!$('#dlg').open)applyScent(p);
+  root.style.setProperty('--hbg',mix(p.liq,'#000000',.55));
+  $('#hT').textContent=p.n;$('#hP').textContent=p.d;$('#hC').textContent=C[p.col].t+' · '+code(i);
+  $$('#hpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h==i));
+  if(B&&where=='hero'){B.reset();B.setProduct(p)}}
+function setOpt(o){if(!['noir','maison','atelier'].includes(o))o='noir';root.dataset.opt=o;if(typeof P!='undefined'&&P[cur])applyScent($('#dlg').open&&P0?P0:P[cur]);
+  $$('.opts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==o));
+  try{localStorage.setItem('ln-opt',o)}catch(e){}}
+$$('.opts button').forEach(b=>b.onclick=()=>setOpt(b.dataset.o));
+$$('.capb').forEach(b=>b.onclick=()=>B&&B.toggleCap());
+$$('.sprb').forEach(b=>b.onclick=()=>B&&B.spray());
+$('#hpick').onclick=e=>{const b=e.target.closest('button');if(b)setHero(+b.dataset.h)};
+$('#hOpen').onclick=()=>openP(cur);
+document.addEventListener('click',e=>{const c=e.target.closest('.card,[data-open]');if(c&&!c.closest('dialog'))openP(idx(c.dataset.k||c.dataset.open))});
+
+/* ---- viewer: every angle ---- */
+const ANG=[
+ {n:'Studio photo',photo:{s:'contain',p:'50% 50%'}},
+ {n:'360° spin',spin:1,pose:{yaw:-0.5}},
+ {n:'Front',pose:{yaw:0}},
+ {n:'Left ¾',pose:{yaw:0.75}},
+ {n:'Left side',pose:{yaw:1.5708}},
+ {n:'Back left',pose:{yaw:2.4}},
+ {n:'Back',pose:{yaw:3.1416}},
+ {n:'Back right',pose:{yaw:-2.4}},
+ {n:'Right side',pose:{yaw:-1.5708}},
+ {n:'Right ¾',pose:{yaw:-0.75}},
+ {n:'Label close-up',photo:{s:'230%',p:'50% 56%'}},
+ {n:'Cap close-up',photo:{s:'190%',p:'50% 4%'}}];
+let sel=1,size=0,P0=null;
+async function openP(i){if(i<0)return;const p=P0=P[i];setFallback(p);applyScent(p);
+  $('#dCode').textContent=code(i)+' · '+C[p.col].t;$('#dName').textContent=p.n;$('#dFam').textContent=p.fam+' · Eau de parfum';$('#dDesc').textContent=p.d;
+  $('#dPyr').innerHTML=[...(p.dev||[['Top',p.t],['Heart',p.h],['Base',p.b]]),['Lasts',p.lo],['Projection',p.si],['Best worn',p.wear],['Atomiser','Wide-cone fine-mist atomiser: an ultra-fine, even conical mist with broad coverage, about 0.08–0.12 ml per press']].concat(p.glass?[['Glass',p.glass]]:[]).map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+  $('#also').innerHTML=P.filter(q=>q.col==p.col&&q.k!=p.k).map(q=>`<button data-also="${q.k}"><img src="img/${q.k}.jpg" alt=""><span>${q.n}</span></button>`).join('');
+  size=0;drawSizes();$('#vleft').style.setProperty('--vb',`linear-gradient(180deg,${p.pb[0]} 0%,${mix(p.pb[0],p.pb[1],.5)} 55%,${p.pb[1]} 100%)`);
+  $('#strip').innerHTML=ANG.map((a,j)=>`<button data-j="${j}"><span class="tb" style="${a.photo?`background-image:url(img/${p.k}.jpg);background-size:${a.photo.s=='contain'?'cover':a.photo.s};background-position:${a.photo.p}`:''}"></span><small>${a.n}</small></button>`).join('');
+  if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0;
+  if(B){where='viewer';B.reset();B.attach(vst,{touch:'pan-y'});await B.setProduct(p);vst.classList.add('ready');
+    const js=ANG.map((a,j)=>a.pose?j:-1).filter(j=>j>=0),shots=B.snapshots(js.map(j=>ANG[j].pose),168,192);
+    js.forEach((j,n)=>$$('#strip .tb')[j].style.backgroundImage=`url(${shots[n]})`)}
+  else ANG.forEach((a,j)=>{if(a.pose){const t=$$('#strip .tb')[j];t=>t.style.backgroundImage=`url(img/${P0.k}.jpg)`;t.style.backgroundSize='cover'}});
+  show(1,true)}
+function show(j,instant){sel=j;const a=ANG[j],ph=$('#photo');ph.hidden=!a.photo;$('#vhint').hidden=!!a.photo;
+  if(a.photo){ph.style.backgroundImage=`url(img/${P0.k}.jpg)`;ph.style.backgroundSize=a.photo.s;ph.style.backgroundPosition=a.photo.p;ph.setAttribute('aria-label',P0.n+' '+a.n.toLowerCase())}
+  if(B&&a.pose){B.setAuto(!!a.spin);B.goTo({...a.pose},instant?1:900)}
+  $$('#strip button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j==j))}
+$('#strip').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.j)};
+$('#also').onclick=e=>{const b=e.target.closest('[data-also]');if(b)openP(idx(b.dataset.also))};
+$('#dlg').addEventListener('keydown',e=>{if(e.target.tagName=='CANVAS')return;if(e.key=='ArrowRight'||e.key=='ArrowLeft'){const j=(sel+(e.key=='ArrowRight'?1:ANG.length-1))%ANG.length;show(j);$('#strip').children[j].scrollIntoView({inline:'nearest',block:'nearest'})}});
+$('#dlg').addEventListener('close',()=>{applyScent(P[cur]);if(B){where='hero';B.reset();B.attach(hero,{touch:'pan-y'});B.setAuto(true);B.goTo({yaw:-0.5},1);B.setProduct(P[cur])}});
+$$('[data-close]').forEach(b=>b.onclick=()=>$('#dlg').close());
+function drawSizes(){$('#dSizes').innerHTML=['30 ml','100 ml'].map((s,i)=>`<button data-s="${i}" aria-pressed="${i==size}">${s} · £${P0.p[i]}</button>`).join('');$('#dAdd').textContent=`Add to bag · £${P0.p[size]}`}
+$('#dSizes').onclick=e=>{const b=e.target.closest('button');if(b){size=+b.dataset.s;drawSizes()}};
+
+/* ---- bag, forms ---- */
+let bag=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
+const add=n=>{bag++;$('#bag').textContent=`Bag (${bag})`;toast(n+' added to bag')};
+$('#dAdd').onclick=()=>add(`${P0.n} ${size?'100':'30'} ml`);
+$('[data-add]').onclick=()=>add('Discovery Set');
+$('#news').onsubmit=e=>{e.preventDefault();toast('Thank you, you are on the list');e.target.reset()};
+$('#bag').onclick=()=>toast(bag?`${bag} item${bag>1?'s':''} in your bag`:'Your bag is empty');
+
+let saved=null;try{saved=localStorage.getItem('ln-opt')}catch(e){}
+const hh=location.hash.slice(1);setOpt(['noir','maison','atelier'].includes(hh)?hh:saved||'noir');setHero(cur);
+}
+</script>
+</body>
+</html>
